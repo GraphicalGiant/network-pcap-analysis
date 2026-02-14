@@ -90,15 +90,15 @@ These values are deterministic due to random seed = 42.
 2. 198.51.100.99
 3. 192.0.2.42
 
-**Total Blocklist Packets:** 22
+**Total Blocklist Packets:** 24 (includes cross-category overlaps)
 
 **Breakdown by IP and Direction:**
 
 ### 203.0.113.66
 - **Outbound** (local → blocklist): 7 packets
   - Mixed protocols: UDP, TCP, HTTP
-- **Inbound** (blocklist → local): 3 packets
-  - Includes 1 TCP RST packet
+- **Inbound** (blocklist → local): 4 packets
+  - Includes 1 TCP RST packet (cross-category overlap)
 
 ### 198.51.100.99 (CRITICAL BIDIRECTIONAL EDGE CASE)
 - **Outbound** (local → blocklist): 8 packets
@@ -107,7 +107,8 @@ These values are deterministic due to random seed = 42.
   - Mixed protocols: TCP, UDP
 
 ### 192.0.2.42
-- **Outbound** (local → blocklist): 0 packets (appears only in failed handshake as destination)
+- **Outbound** (local → blocklist): 1 packet
+  - This is the failed handshake (SYN to blocklist IP, cross-category overlap)
 - **Inbound** (blocklist → local): 0 packets
 
 **Note:** 198.51.100.99 is the ONLY IP that appears as BOTH source AND destination, requiring TWO separate entries in the threat detection output.
