@@ -318,7 +318,7 @@ def main():
         json.dump(report, f, indent=2)
 
     print(f"  [OK] Report written to {args.output}")
-    print(f"  Total sections: 5")
+    print("  Total sections: 5")
     print(f"  DNS queries: {dns_data['total_count']}")
     print(f"  HTTP requests: {http_data['total_requests']}")
     print(f"  Blocklist hits: {blocklist_data['total_blocklist_packets']} packets")

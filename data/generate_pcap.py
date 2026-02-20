@@ -14,16 +14,10 @@ Generated traffic categories:
 - Background noise (normal traffic, ICMP, TLS)
 """
 
-import os
 import random
 from pathlib import Path
-from scapy.all import (
-    IP, TCP, UDP, DNS, DNSQR, DNSRR, Ether, ICMP, Raw,
-    wrpcap
-)
-from scapy.layers.http import HTTP, HTTPRequest, HTTPResponse
-from scapy.layers.tls.record import TLS
-from scapy.layers.tls.handshake import TLSClientHello, TLSServerHello
+
+from scapy.all import DNS, DNSQR, DNSRR, ICMP, IP, TCP, UDP, Ether, Raw, wrpcap
 
 # Set random seed for full determinism
 random.seed(42)
@@ -355,7 +349,10 @@ def generate_http_packets():
             Ether() /
             IP(src=src_ip, dst=dst_ip) /
             TCP(sport=src_port, dport=dst_port, flags="PA", seq=seq_syn + 1, ack=seq_synack + 1) /
-            Raw(load=f"POST /api HTTP/1.1\r\nHost: {host}\r\nContent-Length: {len(post_data)}\r\n\r\n{post_data}".encode())
+            Raw(load=(
+                f"POST /api HTTP/1.1\r\nHost: {host}\r\n"
+                f"Content-Length: {len(post_data)}\r\n\r\n{post_data}"
+            ).encode())
         )
         http_request.time = timestamp
         packets.append(http_request)
@@ -646,12 +643,12 @@ def generate_blocklist_traffic():
         inbound_count += 1
 
     print(f"  Outbound blocklist traffic: {outbound_count} packets")
-    print(f"    - To 203.0.113.66: 7 packets")
-    print(f"    - To 198.51.100.99: 8 packets (OUTBOUND)")
+    print("    - To 203.0.113.66: 7 packets")
+    print("    - To 198.51.100.99: 8 packets (OUTBOUND)")
     print(f"  Inbound blocklist traffic: {inbound_count} packets")
-    print(f"    - From 203.0.113.66: 3 packets")
-    print(f"    - From 198.51.100.99: 4 packets (INBOUND)")
-    print(f"  [OK] 198.51.100.99 appears as BOTH source and destination (bidirectional edge case)")
+    print("    - From 203.0.113.66: 3 packets")
+    print("    - From 198.51.100.99: 4 packets (INBOUND)")
+    print("  [OK] 198.51.100.99 appears as BOTH source and destination (bidirectional edge case)")
 
     return packets
 
@@ -838,7 +835,7 @@ def generate_background_traffic():
 def main():
     """Generate complete pcap file."""
     print("Generating network packet capture...")
-    print(f"Random seed: 42")
+    print("Random seed: 42")
     print(f"Base timestamp: {BASE_TIMESTAMP}")
 
     # Generate all packet categories

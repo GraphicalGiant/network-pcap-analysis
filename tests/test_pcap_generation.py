@@ -6,13 +6,11 @@ valid output before we build the full Phase 5 test suite.
 """
 
 import hashlib
-import os
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
-
 
 # Expected values from ground truth
 EXPECTED_MD5 = "9b7cfa9a3e97743a627c199bdfb9a4d2"

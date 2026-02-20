@@ -1,0 +1,36 @@
+[project]
+name = "network-pcap-analysis"
+version = "0.1.0"
+description = "Terminal-Bench task: network packet capture analysis using tshark and Python"
+requires-python = ">=3.10"
+
+# Runtime dependency (also installed in the Docker container)
+dependencies = [
+    "scapy==2.5.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.0",
+    "ruff>=0.15",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0",
+    "ruff>=0.15",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = []

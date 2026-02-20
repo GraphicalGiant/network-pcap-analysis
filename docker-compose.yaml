@@ -1,0 +1,11 @@
+services:
+  network-pcap-analysis:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: network-pcap-analysis
+    working_dir: /app
+    stdin_open: true
+    tty: true
+    volumes:
+      - ./tests:/app/tests:ro

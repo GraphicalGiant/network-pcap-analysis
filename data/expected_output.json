@@ -1,0 +1,155 @@
+{
+  "dns_queries": {
+    "total_count": 115,
+    "unique_domains": [
+      "amazon.com",
+      "apple.com",
+      "cloudflare.com",
+      "example.com",
+      "facebook.com",
+      "github.com",
+      "google.com",
+      "linkedin.com",
+      "microsoft.com",
+      "netflix.com",
+      "reddit.com",
+      "stackoverflow.com",
+      "twitter.com",
+      "wikipedia.org",
+      "youtube.com"
+    ],
+    "top_queried": [
+      {
+        "domain": "example.com",
+        "count": 25
+      },
+      {
+        "domain": "google.com",
+        "count": 22
+      },
+      {
+        "domain": "github.com",
+        "count": 18
+      },
+      {
+        "domain": "stackoverflow.com",
+        "count": 14
+      },
+      {
+        "domain": "reddit.com",
+        "count": 10
+      }
+    ]
+  },
+  "http_analysis": {
+    "total_requests": 77,
+    "unique_hosts": [
+      "amazon.com",
+      "example.com",
+      "facebook.com",
+      "github.com",
+      "google.com",
+      "malicious.com",
+      "reddit.com",
+      "stackoverflow.com",
+      "twitter.com"
+    ],
+    "methods": {
+      "GET": 62,
+      "POST": 15
+    },
+    "status_codes": {
+      "200": 35,
+      "404": 12,
+      "301": 8,
+      "500": 5
+    }
+  },
+  "tcp_issues": {
+    "reset_connections": 9,
+    "failed_handshakes": 7,
+    "retransmissions": 10
+  },
+  "threat_detection": {
+    "blocklist_hits": [
+      {
+        "ip": "192.0.2.42",
+        "direction": "outbound",
+        "packet_count": 1,
+        "protocols": [
+          "eth",
+          "ip",
+          "tcp"
+        ],
+        "first_seen": "2023-11-14T22:17:01Z",
+        "last_seen": "2023-11-14T22:17:01Z"
+      },
+      {
+        "ip": "198.51.100.99",
+        "direction": "inbound",
+        "packet_count": 4,
+        "protocols": [
+          "eth",
+          "ip",
+          "tcp",
+          "udp"
+        ],
+        "first_seen": "2023-11-14T22:18:16Z",
+        "last_seen": "2023-11-14T22:18:30Z"
+      },
+      {
+        "ip": "198.51.100.99",
+        "direction": "outbound",
+        "packet_count": 8,
+        "protocols": [
+          "eth",
+          "ip",
+          "tcp",
+          "udp"
+        ],
+        "first_seen": "2023-11-14T22:17:35Z",
+        "last_seen": "2023-11-14T22:18:02Z"
+      },
+      {
+        "ip": "203.0.113.66",
+        "direction": "inbound",
+        "packet_count": 4,
+        "protocols": [
+          "eth",
+          "ip",
+          "tcp"
+        ],
+        "first_seen": "2023-11-14T22:16:55Z",
+        "last_seen": "2023-11-14T22:18:13Z"
+      },
+      {
+        "ip": "203.0.113.66",
+        "direction": "outbound",
+        "packet_count": 7,
+        "protocols": [
+          "eth",
+          "ip",
+          "tcp",
+          "udp"
+        ],
+        "first_seen": "2023-11-14T22:17:17Z",
+        "last_seen": "2023-11-14T22:17:34Z"
+      }
+    ],
+    "total_blocklist_packets": 24
+  },
+  "summary": {
+    "total_packets": 927,
+    "capture_duration_seconds": 396.94,
+    "unique_source_ips": 52,
+    "unique_destination_ips": 53,
+    "protocols_observed": [
+      "dns",
+      "eth",
+      "icmp",
+      "ip",
+      "tcp",
+      "udp"
+    ]
+  }
+}

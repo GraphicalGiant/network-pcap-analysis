@@ -1,0 +1,250 @@
+name: network-pcap-analysis
+difficulty: medium
+category: system-administration
+tags:
+  - networking
+  - security
+  - forensics
+  - data-processing
+  - pcap
+  - tshark
+
+prompt: |
+  You are a network security analyst. A packet capture has been collected from a
+  corporate network and you must analyze it to produce a structured audit report.
+
+  ## Your Environment
+
+  You are working inside a Linux container with the following files and tools:
+
+  Files available:
+  - /app/capture.pcap  — binary network packet capture (~927 packets, mixed traffic)
+  - /app/blocklist.txt — plain text, one IP address per line (3 IPs total)
+
+  Tools available:
+  - tshark     (Wireshark CLI packet analyzer)
+  - tcpdump    (alternative packet analyzer)
+  - python3    (with scapy library available)
+  - jq         (JSON processor and validator)
+
+  ## Your Task
+
+  Analyze the packet capture and write a JSON report to:
+
+      /app/network_audit.json
+
+  The report must contain exactly five top-level sections described below.
+  All sections must be present even if they contain zero results — never omit a section.
+
+  ---
+
+  ## Section 1: dns_queries
+
+  Extract all DNS query packets (not responses) from the capture.
+
+  - A DNS query has the QR flag set to 0. Use tshark filter: dns.qr == 0
+  - Count only query packets, not response packets.
+
+  Fields required:
+
+  - total_count       (integer) — total number of DNS query packets
+  - unique_domains    (list of strings) — every unique domain name queried,
+                       sorted alphabetically (case-sensitive)
+  - top_queried       (list of objects) — the top 5 most frequently queried domains,
+                       sorted by count in descending order.
+                       Each object has exactly two keys:
+                         "domain" (string) and "count" (integer)
+
+  Example:
+    "dns_queries": {
+      "total_count": 115,
+      "unique_domains": ["example.com", "github.com"],
+      "top_queried": [
+        {"domain": "example.com", "count": 25},
+        {"domain": "github.com",  "count": 18}
+      ]
+    }
+
+  ---
+
+  ## Section 2: http_analysis
+
+  Extract all HTTP request and response packets from the capture.
+
+  - HTTP requests: tshark filter http.request
+  - HTTP responses: tshark filter http.response
+  - Do NOT count response packets as requests.
+
+  Fields required:
+
+  - total_requests    (integer) — total number of HTTP request packets
+  - unique_hosts      (list of strings) — every unique HTTP Host header value,
+                       sorted alphabetically (case-sensitive)
+  - methods           (object) — maps each HTTP method to its count.
+                       Keys must be uppercase strings (e.g., "GET", "POST").
+                       Only include methods that actually appear in the capture.
+  - status_codes      (object) — maps each HTTP response status code to its count.
+                       Keys must be strings, not integers (e.g., "200" not 200).
+                       Only include codes that actually appear in the capture.
+
+  Example:
+    "http_analysis": {
+      "total_requests": 75,
+      "unique_hosts": ["example.com", "github.com"],
+      "methods": {"GET": 60, "POST": 15},
+      "status_codes": {"200": 35, "301": 8, "404": 12, "500": 5}
+    }
+
+  ---
+
+  ## Section 3: tcp_issues
+
+  Detect three categories of TCP problems in the capture.
+
+  Fields required:
+
+  - reset_connections  (integer) — count of packets with the TCP RST flag set.
+                        tshark filter: tcp.flags.reset == 1
+
+  - failed_handshakes  (integer) — count of TCP SYN packets that never received
+                        a corresponding SYN-ACK within this capture.
+                        Detection method:
+                          1. Find all SYN-only packets (SYN=1, ACK=0).
+                             tshark filter: tcp.flags.syn == 1 && tcp.flags.ack == 0
+                             Extract fields: ip.src, tcp.srcport, ip.dst, tcp.dstport
+                          2. Find all SYN-ACK packets (SYN=1, ACK=1).
+                             tshark filter: tcp.flags.syn == 1 && tcp.flags.ack == 1
+                             Extract fields: ip.src, tcp.srcport, ip.dst, tcp.dstport
+                          3. For each SYN (client→server), check whether a SYN-ACK
+                             exists going the opposite direction (server→client).
+                             A SYN from (A, portX) → (B, portY) is answered by
+                             a SYN-ACK from (B, portY) → (A, portX).
+                          4. Count SYN packets with no matching SYN-ACK.
+
+  - retransmissions    (integer) — count of TCP retransmission packets.
+                        tshark filter: tcp.analysis.retransmission
+
+  Example:
+    "tcp_issues": {
+      "reset_connections": 8,
+      "failed_handshakes": 5,
+      "retransmissions": 10
+    }
+
+  ---
+
+  ## Section 4: threat_detection
+
+  Cross-reference every packet in the capture against the IPs in /app/blocklist.txt.
+
+  Reading the blocklist:
+  - Read /app/blocklist.txt line by line. Strip whitespace. Ignore blank lines.
+  - There are exactly 3 IP addresses in the file.
+
+  Direction logic:
+  - "outbound" — the blocklisted IP is the DESTINATION of the packet.
+                  (local machine is sending data TO the malicious IP)
+  - "inbound"  — the blocklisted IP is the SOURCE of the packet.
+                  (malicious IP is sending data TO the local machine)
+  - If the same IP address appears as both a source and a destination in
+    DIFFERENT packets, you must create TWO separate entries: one "inbound"
+    and one "outbound". Do not merge them.
+
+  Fields required:
+
+  - blocklist_hits     (list of objects) — one object per unique (IP, direction) pair.
+                        Sorted by IP address, then by direction (alphabetical).
+                        Each object has:
+                          "ip"           (string)  — the blocklisted IP address
+                          "direction"    (string)  — "inbound" or "outbound"
+                          "packet_count" (integer) — number of packets for this IP+direction
+                          "protocols"    (list of strings) — sorted alphabetical list of all
+                                          unique protocol names observed in these packets
+                          "first_seen"   (string)  — ISO 8601 UTC timestamp of earliest packet
+                          "last_seen"    (string)  — ISO 8601 UTC timestamp of latest packet
+
+  - total_blocklist_packets (integer) — sum of all packet_count values across all hits
+
+  Timestamp format: YYYY-MM-DDTHH:MM:SSZ  (UTC, no milliseconds, trailing Z)
+  Example: "2023-11-14T22:13:30Z"
+
+  Example:
+    "threat_detection": {
+      "blocklist_hits": [
+        {
+          "ip": "198.51.100.99",
+          "direction": "inbound",
+          "packet_count": 4,
+          "protocols": ["ip", "tcp"],
+          "first_seen": "2023-11-14T22:18:16Z",
+          "last_seen":  "2023-11-14T22:18:30Z"
+        },
+        {
+          "ip": "198.51.100.99",
+          "direction": "outbound",
+          "packet_count": 8,
+          "protocols": ["ip", "tcp", "udp"],
+          "first_seen": "2023-11-14T22:17:35Z",
+          "last_seen":  "2023-11-14T22:18:02Z"
+        }
+      ],
+      "total_blocklist_packets": 12
+    }
+
+  ---
+
+  ## Section 5: summary
+
+  Compute overall statistics for the entire capture.
+
+  Fields required:
+
+  - total_packets            (integer) — total number of packets in the capture file
+  - capture_duration_seconds (float)   — time between first and last packet,
+                                          rounded to 2 decimal places
+  - unique_source_ips        (integer) — count of distinct source IP addresses
+  - unique_destination_ips   (integer) — count of distinct destination IP addresses
+  - protocols_observed       (list of strings) — sorted alphabetical list of all unique
+                                                   protocol names seen across the entire capture
+
+  Example:
+    "summary": {
+      "total_packets": 927,
+      "capture_duration_seconds": 396.94,
+      "unique_source_ips": 52,
+      "unique_destination_ips": 53,
+      "protocols_observed": ["dns", "eth", "icmp", "ip", "tcp", "udp"]
+    }
+
+  ---
+
+  ## Rules and Constraints
+
+  1. Sorted lists: All fields described as "sorted alphabetically" must be sorted
+     using case-sensitive alphabetical order.
+
+  2. String keys: Status code dictionary keys must be strings ("200"), not integers (200).
+
+  3. Uppercase method keys: HTTP method dictionary keys must be uppercase ("GET", "POST").
+
+  4. ISO 8601 timestamps: Use format YYYY-MM-DDTHH:MM:SSZ — UTC timezone, no milliseconds.
+
+  5. Do not modify input files: /app/capture.pcap and /app/blocklist.txt must not be changed.
+
+  6. Empty sections: If a section has zero results, include it with empty lists and zero counts.
+     Never omit a section entirely.
+
+  7. Output location: The report must be written to /app/network_audit.json exactly.
+
+  8. Valid JSON: The file must be parseable by Python's json.load() without errors.
+
+  ## Success Criteria
+
+  Your solution is correct when /app/network_audit.json:
+  - Exists and is valid JSON
+  - Contains all five top-level sections
+  - Every numeric count matches exactly
+  - Every sorted list is in the correct order
+  - Every timestamp matches the ISO 8601 format exactly
+  - Bidirectional blocklist IPs have two separate entries (one inbound, one outbound)
+  - Status code keys are strings; method keys are uppercase

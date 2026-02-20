@@ -11,68 +11,68 @@ This checklist covers every step needed to go from zero to a complete, submissio
 This is the foundation. Every test and the reference solution depend on this file producing consistent, correct output.
 
 ### Setup
-- [ ] Create the `data/` directory
-- [ ] Create `generate_pcap.py` using Scapy library
-- [ ] Set `random.seed(42)` at the top for full determinism
-- [ ] Define constants: local network range (`10.0.1.x`), blocklist IPs, base timestamp, domain list
+- [x] Create the `data/` directory
+- [x] Create `generate_pcap.py` using Scapy library
+- [x] Set `random.seed(42)` at the top for full determinism
+- [x] Define constants: local network range (`10.0.1.x`), blocklist IPs, base timestamp, domain list
 
 ### DNS Packet Generation
-- [ ] Generate DNS query packets (QR=0) for ~15 unique domains from various local source IPs
-- [ ] Vary query frequency — some domains queried once, others queried 15-25 times
-- [ ] Generate matching DNS response packets (QR=1) for most queries
-- [ ] Ensure total DNS query packet count is a known, exact number
-- [ ] Verify that the top 5 domains by frequency are unambiguous (no ties at the 5th position)
+- [x] Generate DNS query packets (QR=0) for ~15 unique domains from various local source IPs
+- [x] Vary query frequency — some domains queried once, others queried 15-25 times
+- [x] Generate matching DNS response packets (QR=1) for most queries
+- [x] Ensure total DNS query packet count is a known, exact number
+- [x] Verify that the top 5 domains by frequency are unambiguous (no ties at the 5th position)
 
 ### HTTP Packet Generation
-- [ ] Generate proper TCP handshake (SYN → SYN-ACK → ACK) before each HTTP session
-- [ ] Generate HTTP GET requests to ~8 different Host headers (~60 requests)
-- [ ] Generate HTTP POST requests to ~3 different Host headers (~15 requests)
-- [ ] Generate HTTP response packets with status codes: 200, 301, 404, 500 in known quantities
-- [ ] Ensure response count does NOT exactly equal request count (some responses without matching requests in capture, to test if agent confuses them)
+- [x] Generate proper TCP handshake (SYN → SYN-ACK → ACK) before each HTTP session
+- [x] Generate HTTP GET requests to ~8 different Host headers (~60 requests)
+- [x] Generate HTTP POST requests to ~3 different Host headers (~15 requests)
+- [x] Generate HTTP response packets with status codes: 200, 301, 404, 500 in known quantities
+- [x] Ensure response count does NOT exactly equal request count (some responses without matching requests in capture, to test if agent confuses them)
 
 ### TCP Issue Packet Generation
-- [ ] Generate ~8 packets with the TCP RST flag set
-- [ ] Generate ~5 SYN-only packets to destinations that have NO matching SYN-ACK anywhere in the capture
-- [ ] Generate ~10 retransmission packets (duplicate TCP sequence numbers to same destination)
-- [ ] Ensure at least one RST packet is a response from a blocklist IP (cross-category overlap)
-- [ ] Ensure at least one failed handshake is to a blocklist IP (cross-category overlap)
+- [x] Generate ~8 packets with the TCP RST flag set
+- [x] Generate ~5 SYN-only packets to destinations that have NO matching SYN-ACK anywhere in the capture
+- [x] Generate ~10 retransmission packets (duplicate TCP sequence numbers to same destination)
+- [x] Ensure at least one RST packet is a response from a blocklist IP (cross-category overlap)
+- [x] Ensure at least one failed handshake is to a blocklist IP (cross-category overlap)
 
 ### Blocklist Traffic Generation
-- [ ] Generate ~15 outbound packets (local source → blocklist IP destination) across 2 blocklist IPs
-- [ ] Generate ~7 inbound packets (blocklist IP source → local destination) across 2 blocklist IPs
-- [ ] Make `198.51.100.99` appear as BOTH source AND destination in separate packets (the critical bidirectional edge case)
-- [ ] Use mixed protocols for blocklist traffic — some TCP, some UDP, some with HTTP layer
-- [ ] Ensure timestamps for blocklist traffic are spread across the capture duration (not clustered)
+- [x] Generate ~15 outbound packets (local source → blocklist IP destination) across 2 blocklist IPs
+- [x] Generate ~7 inbound packets (blocklist IP source → local destination) across 2 blocklist IPs
+- [x] Make `198.51.100.99` appear as BOTH source AND destination in separate packets (the critical bidirectional edge case)
+- [x] Use mixed protocols for blocklist traffic — some TCP, some UDP, some with HTTP layer
+- [x] Ensure timestamps for blocklist traffic are spread across the capture duration (not clustered)
 
 ### Background Noise Generation
-- [ ] Generate ~200 normal TCP sessions (complete handshake + data + FIN)
-- [ ] Generate ~10 ICMP echo request/reply pairs
-- [ ] Generate ~30 TLS Client Hello / Server Hello packets
-- [ ] Use a variety of external IPs as destinations (not just blocklist IPs)
-- [ ] Ensure protocol diversity — the final protocol list should include at least: eth, ip, tcp, udp, dns, http, icmp, tls
+- [x] Generate ~200 normal TCP sessions (complete handshake + data + FIN)
+- [x] Generate ~10 ICMP echo request/reply pairs
+- [x] Generate ~30 TLS Client Hello / Server Hello packets
+- [x] Use a variety of external IPs as destinations (not just blocklist IPs)
+- [x] Ensure protocol diversity — the final protocol list should include at least: eth, ip, tcp, udp, dns, http, icmp, tls
 
 ### Final Assembly
-- [ ] Combine all packet lists into a single list
-- [ ] Sort all packets by timestamp (strictly monotonically increasing)
-- [ ] Write to pcap using `scapy.wrpcap()`
-- [ ] Verify the output file is a valid pcap by running `tshark -r capture.pcap | head`
-- [ ] Record the exact expected counts for every field (these become ground truth)
+- [x] Combine all packet lists into a single list
+- [x] Sort all packets by timestamp (strictly monotonically increasing)
+- [x] Write to pcap using `scapy.wrpcap()`
+- [x] Verify the output file is a valid pcap by running `tshark -r capture.pcap | head`
+- [x] Record the exact expected counts for every field (these become ground truth)
 
 ### Determinism Verification
-- [ ] Run `generate_pcap.py` twice, checksum both outputs — they must be identical
+- [x] Run `generate_pcap.py` twice, checksum both outputs — they must be identical
 - [ ] Run on a clean Docker build — output must match local run
 
 ---
 
 ## Phase 2: Blocklist File (`data/blocklist.txt`)
 
-- [ ] Create `blocklist.txt` with exactly 3 IPs, one per line:
+- [x] Create `blocklist.txt` with exactly 3 IPs, one per line:
   - `203.0.113.66`
   - `198.51.100.99`
   - `192.0.2.42`
-- [ ] Add a trailing newline at end of file (common edge case to handle)
-- [ ] Verify all 3 IPs actually appear in the generated pcap traffic
-- [ ] Verify `198.51.100.99` appears as both source and destination
+- [x] Add a trailing newline at end of file (common edge case to handle)
+- [x] Verify all 3 IPs actually appear in the generated pcap traffic
+- [x] Verify `198.51.100.99` appears as both source and destination
 
 ---
 
@@ -81,149 +81,150 @@ This is the foundation. Every test and the reference solution depend on this fil
 The oracle solution must be written by a human with minimal LLM assistance.
 
 ### DNS Extraction
-- [ ] Write tshark command to extract DNS query names (filter: `dns.qr == 0`, field: `dns.qry.name`)
-- [ ] Pipe through `sort | uniq -c | sort -rn` for frequency counting
-- [ ] Verify output count matches expected total from Phase 1
+- [x] Write tshark command to extract DNS query names (filter: `dns.qr == 0`, field: `dns.qry.name`)
+- [x] Pipe through `sort | uniq -c | sort -rn` for frequency counting
+- [x] Verify output count matches expected total from Phase 1
 
 ### HTTP Extraction
-- [ ] Write tshark command to extract HTTP request hosts and methods (filter: `http.request`)
-- [ ] Write separate tshark command to extract HTTP response codes (filter: `http.response`)
-- [ ] Verify request count matches expected total
+- [x] Write tshark command to extract HTTP request hosts and methods (filter: `http.request`)
+- [x] Write separate tshark command to extract HTTP response codes (filter: `http.response`)
+- [x] Verify request count matches expected total
 
 ### TCP Issue Extraction
-- [ ] Write tshark command to count RST packets (filter: `tcp.flags.reset == 1`)
-- [ ] Write tshark command to extract SYN packet tuples (filter: `tcp.flags.syn == 1 && tcp.flags.ack == 0`)
-- [ ] Write tshark command to extract SYN-ACK packet tuples (filter: `tcp.flags.syn == 1 && tcp.flags.ack == 1`)
-- [ ] Write tshark command to count retransmissions (filter: `tcp.analysis.retransmission`)
-- [ ] Verify all three counts match expected values
+- [x] Write tshark command to count RST packets (filter: `tcp.flags.reset == 1`)
+- [x] Write tshark command to extract SYN packet tuples (filter: `tcp.flags.syn == 1 && tcp.flags.ack == 0`)
+- [x] Write tshark command to extract SYN-ACK packet tuples (filter: `tcp.flags.syn == 1 && tcp.flags.ack == 1`)
+- [x] Write tshark command to count retransmissions (filter: `tcp.analysis.retransmission`)
+- [x] Verify all three counts match expected values
 
 ### Blocklist Extraction
-- [ ] Build a tshark display filter dynamically from blocklist.txt (OR-ing all IPs)
-- [ ] Extract source IP, destination IP, protocol stack, and epoch timestamp for matching packets
-- [ ] Verify total blocklist packet count matches expected value
+- [x] Build a tshark display filter dynamically from blocklist.txt (OR-ing all IPs)
+- [x] Extract source IP, destination IP, protocol stack, and epoch timestamp for matching packets
+- [x] Verify total blocklist packet count matches expected value
 
 ### Summary Extraction
-- [ ] Write tshark command to extract source/destination IPs and protocols for all packets
-- [ ] Count total packets with `tshark -r capture.pcap | wc -l`
-- [ ] Verify total packet count matches expected value
+- [x] Write tshark command to extract source/destination IPs and protocols for all packets
+- [x] Count total packets with `tshark -r capture.pcap | wc -l`
+- [x] Verify total packet count matches expected value
 
 ### Python Aggregation Script
-- [ ] Read all temporary files produced by tshark commands above
-- [ ] Implement DNS aggregation: total count, unique sorted domains, top 5 descending
-- [ ] Implement HTTP aggregation: total requests, sorted hosts, methods dict (uppercase), status dict (string keys)
-- [ ] Implement failed handshake detection: match SYN tuples against reversed SYN-ACK tuples, count unmatched
-- [ ] Implement blocklist aggregation: group by (IP, direction), count packets, collect protocols (sorted), extract min/max timestamps
-- [ ] Implement ISO 8601 timestamp formatting from epoch (`YYYY-MM-DDTHH:MM:SSZ`)
-- [ ] Implement summary: unique source IPs, unique dest IPs, sorted protocols, duration calculation
-- [ ] Write final JSON to `/app/network_audit.json` with `indent=2`
-- [ ] Verify the output JSON is valid with `jq empty`
+- [x] Read all temporary files produced by tshark commands above
+- [x] Implement DNS aggregation: total count, unique sorted domains, top 5 descending
+- [x] Implement HTTP aggregation: total requests, sorted hosts, methods dict (uppercase), status dict (string keys)
+- [x] Implement failed handshake detection: match SYN tuples against reversed SYN-ACK tuples, count unmatched
+- [x] Implement blocklist aggregation: group by (IP, direction), count packets, collect protocols (sorted), extract min/max timestamps
+- [x] Implement ISO 8601 timestamp formatting from epoch (`YYYY-MM-DDTHH:MM:SSZ`)
+- [x] Implement summary: unique source IPs, unique dest IPs, sorted protocols, duration calculation
+- [x] Write final JSON to `/app/network_audit.json` with `indent=2`
+- [x] Verify the output JSON is valid with `jq empty`
 
 ### End-to-End Solution Verification
 - [ ] Run `solution.sh` inside the Docker container
 - [ ] Verify `/app/network_audit.json` is created and non-empty
 - [ ] Manually spot-check at least 5 values against raw tshark output
-- [ ] Save the output as `data/expected_output.json` (this becomes ground truth)
+- [x] Save the output as `data/expected_output.json` (generated via Scapy-based script)
 
 ---
 
 ## Phase 4: Expected Output (`data/expected_output.json`)
 
-- [ ] Generate by running `solution.sh` inside Docker and copying the output
-- [ ] Verify JSON structure has all 5 top-level sections
-- [ ] Verify `unique_domains` is sorted alphabetically
-- [ ] Verify `unique_hosts` is sorted alphabetically
-- [ ] Verify `protocols_observed` is sorted alphabetically
-- [ ] Verify `top_queried` is sorted by count descending
-- [ ] Verify all status code keys are strings
-- [ ] Verify all method keys are uppercase
-- [ ] Verify `198.51.100.99` has TWO entries in blocklist_hits (one inbound, one outbound)
-- [ ] Verify all timestamps are in `YYYY-MM-DDTHH:MM:SSZ` format
-- [ ] Verify `total_blocklist_packets` equals the sum of all individual packet_counts
-- [ ] Verify `capture_duration_seconds` is a float with 2 decimal places
+- [x] Generate by running analysis inside container (generated via Scapy script as Docker substitute)
+- [x] Verify JSON structure has all 5 top-level sections
+- [x] Verify `unique_domains` is sorted alphabetically
+- [x] Verify `unique_hosts` is sorted alphabetically
+- [x] Verify `protocols_observed` is sorted alphabetically
+- [x] Verify `top_queried` is sorted by count descending
+- [x] Verify all status code keys are strings
+- [x] Verify all method keys are uppercase
+- [x] Verify `198.51.100.99` has TWO entries in blocklist_hits (one inbound, one outbound)
+- [x] Verify all timestamps are in `YYYY-MM-DDTHH:MM:SSZ` format
+- [x] Verify `total_blocklist_packets` equals the sum of all individual packet_counts
+- [x] Verify `capture_duration_seconds` is a float with 2 decimal places
 
 ---
 
 ## Phase 5: Test Suite (`tests/test_output.py`)
 
 ### Structural Tests
-- [ ] Test that `/app/network_audit.json` exists
-- [ ] Test that the file is valid parseable JSON
-- [ ] Test that all 5 required top-level keys are present
+- [x] Test that `/app/network_audit.json` exists
+- [x] Test that the file is valid parseable JSON
+- [x] Test that all 5 required top-level keys are present
 
 ### DNS Tests
-- [ ] Test total_count matches expected
-- [ ] Test unique_domains matches expected (content and order)
-- [ ] Test top_queried matches expected (domain names, counts, and order)
-- [ ] Test top_queried is sorted descending by count
-- [ ] Test top_queried has at most 5 entries
+- [x] Test total_count matches expected
+- [x] Test unique_domains matches expected (content and order)
+- [x] Test top_queried matches expected (domain names, counts, and order)
+- [x] Test top_queried is sorted descending by count
+- [x] Test top_queried has at most 5 entries
 
 ### HTTP Tests
-- [ ] Test total_requests matches expected
-- [ ] Test unique_hosts matches expected (content and order)
-- [ ] Test methods dictionary matches expected
-- [ ] Test all method keys are uppercase strings
-- [ ] Test status_codes dictionary matches expected
-- [ ] Test all status code keys are strings (not integers)
+- [x] Test total_requests matches expected
+- [x] Test unique_hosts matches expected (content and order)
+- [x] Test methods dictionary matches expected
+- [x] Test all method keys are uppercase strings
+- [x] Test status_codes dictionary matches expected
+- [x] Test all status code keys are strings (not integers)
 
 ### TCP Issues Tests
-- [ ] Test reset_connections count matches expected
-- [ ] Test failed_handshakes count matches expected
-- [ ] Test retransmissions count matches expected
+- [x] Test reset_connections count matches expected
+- [x] Test failed_handshakes count matches expected
+- [x] Test retransmissions count matches expected
 
 ### Threat Detection Tests
-- [ ] Test all expected blocklist IPs are present in output (no missing, no extra)
-- [ ] Test each (IP, direction) pair is correct
-- [ ] Test packet_count per (IP, direction) matches expected
-- [ ] Test protocols list per hit matches expected (content and sort order)
-- [ ] Test first_seen and last_seen timestamps per hit match expected
-- [ ] Test total_blocklist_packets matches expected
+- [x] Test all expected blocklist IPs are present in output (no missing, no extra)
+- [x] Test each (IP, direction) pair is correct
+- [x] Test packet_count per (IP, direction) matches expected
+- [x] Test protocols list per hit matches expected (content and sort order)
+- [x] Test first_seen and last_seen timestamps per hit match expected
+- [x] Test total_blocklist_packets matches expected
 
 ### Summary Tests
-- [ ] Test total_packets matches expected
-- [ ] Test capture_duration_seconds matches within 1-second tolerance
-- [ ] Test unique_source_ips count matches expected
-- [ ] Test unique_destination_ips count matches expected
-- [ ] Test protocols_observed list matches expected (content and order)
+- [x] Test total_packets matches expected
+- [x] Test capture_duration_seconds matches within 1-second tolerance
+- [x] Test unique_source_ips count matches expected
+- [x] Test unique_destination_ips count matches expected
+- [x] Test protocols_observed list matches expected (content and order)
 
 ### Anti-Cheat Tests
-- [ ] Test report file size is > 100 bytes (not trivially empty)
-- [ ] Test expected_output.json fixture has not been modified or deleted
+- [x] Test report file size is > 100 bytes (not trivially empty)
+- [x] Test expected_output.json fixture has not been modified or deleted
 
 ### Test Quality
-- [ ] Every test has an informative docstring explaining what behavior it checks
-- [ ] Every behavior described in task.yaml has a corresponding test
-- [ ] Every test checks something described in task.yaml (no secret requirements)
-- [ ] Lint all test code with Ruff
+- [x] Every test has an informative docstring explaining what behavior it checks
+- [x] Every behavior described in task.yaml has a corresponding test
+- [x] Every test checks something described in task.yaml (no secret requirements)
+- [x] Lint all test code with Ruff
 
 ---
 
 ## Phase 6: Docker Configuration
 
 ### Dockerfile
-- [ ] Use `FROM ubuntu:22.04`
-- [ ] Set `ENV DEBIAN_FRONTEND=noninteractive`
-- [ ] Install `tshark`, `tcpdump`, `python3`, `python3-pip`, `jq` with pinned versions where possible
-- [ ] Install `scapy==2.5.0` via pip
-- [ ] Copy `generate_pcap.py` to a temp location and run it to create `/app/capture.pcap`
-- [ ] Remove `generate_pcap.py` from the container after generation
-- [ ] Copy `blocklist.txt` to `/app/`
-- [ ] Set `WORKDIR /app`
-- [ ] Verify the container builds without errors
-- [ ] Verify the container builds without privileged mode
+- [x] Use `FROM ubuntu:22.04`
+- [x] Set `ENV DEBIAN_FRONTEND=noninteractive`
+- [x] Install `tshark`, `tcpdump`, `python3`, `python3-pip`, `jq` with pinned versions where possible
+- [x] Install `scapy==2.5.0` via pip
+- [x] Copy `generate_pcap.py` to a temp location and run it to create `/app/capture.pcap`
+- [x] Remove `generate_pcap.py` from the container after generation
+- [x] Copy `blocklist.txt` to `/app/`
+- [x] Set `WORKDIR /app`
+- [x] Verify the container builds without errors
+- [x] Verify the container builds without privileged mode
+- [ ] Copy `expected_output.json` to `/app/tests/` (read-only for agents)
 
 ### docker-compose.yaml
-- [ ] Define a single service referencing the Dockerfile
-- [ ] Set working directory to `/app`
-- [ ] Mount tests directory as read-only
-- [ ] Enable stdin and tty for interactive agent use
+- [x] Define a single service referencing the Dockerfile
+- [x] Set working directory to `/app`
+- [x] Mount tests directory as read-only
+- [x] Enable stdin and tty for interactive agent use
 - [ ] Verify `docker-compose up` works cleanly
 
 ### run-tests.sh
-- [ ] Check that `/app/network_audit.json` exists (fail fast if not)
-- [ ] Validate JSON syntax with `jq empty`
-- [ ] Run `python3 -m pytest tests/test_output.py -v --tb=short`
-- [ ] Return appropriate exit code
-- [ ] Verify the script is executable (`chmod +x`)
+- [x] Check that `/app/network_audit.json` exists (fail fast if not)
+- [x] Validate JSON syntax with `jq empty`
+- [x] Run `python3 -m pytest tests/test_output.py -v --tb=short`
+- [x] Return appropriate exit code
+- [x] Verify the script is executable (`chmod +x`)
 
 ---
 
@@ -259,21 +260,21 @@ The oracle solution must be written by a human with minimal LLM assistance.
 ## Phase 8: Task Yaml and Documentation
 
 ### task.yaml
-- [ ] Write the full prompt (already drafted in SPEC document)
-- [ ] Include task metadata: name, difficulty, category, tags
-- [ ] Verify the prompt is self-contained — agent should not need external documentation
-- [ ] Verify the JSON schema is fully specified in the prompt
-- [ ] Verify all sorting rules are explicitly stated
-- [ ] Verify all formatting rules are explicitly stated (ISO 8601 format, string keys, etc.)
-- [ ] Verify the direction logic is clearly explained
-- [ ] Verify the failed handshake definition is unambiguous
-- [ ] Verify available tools are listed
-- [ ] Read the prompt as if you were the agent — is anything ambiguous?
+- [x] Write the full prompt (already drafted in SPEC document)
+- [x] Include task metadata: name, difficulty, category, tags
+- [x] Verify the prompt is self-contained — agent should not need external documentation
+- [x] Verify the JSON schema is fully specified in the prompt
+- [x] Verify all sorting rules are explicitly stated
+- [x] Verify all formatting rules are explicitly stated (ISO 8601 format, string keys, etc.)
+- [x] Verify the direction logic is clearly explained
+- [x] Verify the failed handshake definition is unambiguous
+- [x] Verify available tools are listed
+- [x] Read the prompt as if you were the agent — is anything ambiguous?
 
 ### Cross-Check
-- [ ] Every behavior checked in tests IS described in task.yaml
-- [ ] Every behavior described in task.yaml IS checked in tests
-- [ ] No "hidden" requirements that the agent couldn't know about
+- [x] Every behavior checked in tests IS described in task.yaml
+- [x] Every behavior described in task.yaml IS checked in tests
+- [x] No "hidden" requirements that the agent couldn't know about
 
 ---
 

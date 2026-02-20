@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+*.whl
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Pytest
+.pytest_cache/
+.cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# Ruff
+.ruff_cache/
+
+# Generated binary data (large, reproducible from generate_pcap.py)
+data/capture.pcap
+
+# Helper/scratch scripts (not part of the submission)
+generate_expected_output.py
+verify_blocklist.py
+test_aggregate.py
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temp files from solution.sh
+/tmp/pcap_analysis_*/
+*.tmp
+
+# Local env overrides
+.env
+.env.local
